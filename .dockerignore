@@ -1,0 +1,12 @@
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+*.md
+requests.http
+docker-compose.yml
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,123 @@
+@baseUrl = http://localhost:8080
+@kitchenUser = pizzaiolo
+@kitchenPass = awesome-kitchen-pass
+
+### 0. Health Check (Public)
+GET {{baseUrl}}/actuator/health
+
+### 1. Place First Order (Customer — Public, Idempotent)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: demo-order-001
+
+{
+  "customerName": "Mario Rossi",
+  "notes": "Extra crispy",
+  "items": [
+    {
+      "pizzaName": "Margherita",
+      "quantity": 2,
+      "notes": "Extra basil"
+    },
+    {
+      "pizzaName": "Diavola",
+      "quantity": 1
+    }
+  ]
+}
+
+> {%
+    client.global.set("orderCode", response.body.orderCode);
+%}
+
+### 1b. Replay First Order with Same Idempotency-Key -> 200 OK (same orderCode)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: demo-order-001
+
+{
+  "customerName": "Mario Rossi",
+  "notes": "Extra crispy",
+  "items": [
+    {
+      "pizzaName": "Margherita",
+      "quantity": 2,
+      "notes": "Extra basil"
+    },
+    {
+      "pizzaName": "Diavola",
+      "quantity": 1
+    }
+  ]
+}
+
+### 1c. Reuse Idempotency-Key with Different Payload -> 409 Conflict
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+Idempotency-Key: demo-order-001
+
+{
+  "customerName": "Mario Rossi",
+  "items": [
+    {
+      "pizzaName": "Marinara",
+      "quantity": 1
+    }
+  ]
+}
+
+### 2. Place Second Order (Customer — Public)
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "customerName": "Giulia Bianchi",
+  "items": [
+    {
+      "pizzaName": "Capricciosa",
+      "quantity": 1
+    }
+  ]
+}
+
+### 3. Place Invalid Order -> 400 ProblemDetail
+POST {{baseUrl}}/api/v1/orders
+Content-Type: application/json
+
+{
+  "customerName": "Invalid",
+  "items": []
+}
+
+### 4. Track Order by Code (Customer — Public)
+GET {{baseUrl}}/api/v1/orders/{{orderCode}}
+
+### 5. Track Non-Existent Order -> 404 ProblemDetail
+GET {{baseUrl}}/api/v1/orders/AP-NOTFOUND1234
+
+### 6. Unauthenticated Kitchen Queue Access -> 401 ProblemDetail
+GET {{baseUrl}}/api/v1/kitchen/orders/queue
+
+### 7. View Pending FIFO Queue (Kitchen — PIZZAIOLO)
+GET {{baseUrl}}/api/v1/kitchen/orders/queue
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}
+
+### 8. View Currently In-Progress Order (Kitchen — 204 if none, 200 if active)
+GET {{baseUrl}}/api/v1/kitchen/orders/current
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}
+
+### 9. Take Next Order from Queue (Kitchen — PIZZAIOLO)
+POST {{baseUrl}}/api/v1/kitchen/orders/next
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}
+
+### 10. Take Next Order While One Is Already In Progress -> 409 Conflict
+POST {{baseUrl}}/api/v1/kitchen/orders/next
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}
+
+### 11. Complete Active Order (Kitchen — PIZZAIOLO)
+POST {{baseUrl}}/api/v1/kitchen/orders/{{orderCode}}/complete
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}
+
+### 12. Re-Complete Already Completed Order -> 409 Conflict
+POST {{baseUrl}}/api/v1/kitchen/orders/{{orderCode}}/complete
+Authorization: Basic {{kitchenUser}} {{kitchenPass}}

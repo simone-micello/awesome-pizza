@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: awesome-pizza
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:awesome_pizza}}
+    username: ${DB_USERNAME:${POSTGRES_USER:awesome_pizza}}
+    password: ${DB_PASSWORD:${POSTGRES_PASSWORD:awesome_pizza}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+
+awesome-pizza:
+  security:
+    pizzaiolo:
+      username: ${KITCHEN_USERNAME:pizzaiolo}
+      password: ${KITCHEN_PASSWORD:awesome-kitchen-pass}

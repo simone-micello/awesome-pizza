@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: awesome-pizza-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-awesome_pizza}
+      POSTGRES_USER: ${POSTGRES_USER:-awesome_pizza}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-awesome_pizza}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-awesome_pizza} -d ${POSTGRES_DB:-awesome_pizza}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: awesome-pizza-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-awesome_pizza}
+      DB_USERNAME: ${POSTGRES_USER:-awesome_pizza}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-awesome_pizza}
+      KITCHEN_USERNAME: ${KITCHEN_USERNAME:-pizzaiolo}
+      KITCHEN_PASSWORD: ${KITCHEN_PASSWORD:-awesome-kitchen-pass}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      start_period: 25s
+      retries: 3
+
+volumes:
+  postgres_data:
