@@ -1,4 +1,4 @@
-package com.awesomepizza.order.application.port.out;
+package com.awesomepizza.order.domain.exception;
 
 public class DuplicateIdempotencyKeyException extends RuntimeException {
 

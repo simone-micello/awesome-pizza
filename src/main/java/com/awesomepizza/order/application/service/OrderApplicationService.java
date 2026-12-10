@@ -4,7 +4,7 @@ import com.awesomepizza.order.application.port.in.CustomerOrderUseCase;
 import com.awesomepizza.order.application.port.in.KitchenOrderUseCase;
 import com.awesomepizza.order.application.port.in.PlaceOrderCommand;
 import com.awesomepizza.order.application.port.in.PlaceOrderResult;
-import com.awesomepizza.order.application.port.out.DuplicateIdempotencyKeyException;
+import com.awesomepizza.order.domain.exception.DuplicateIdempotencyKeyException;
 import com.awesomepizza.order.application.port.out.OrderRepositoryPort;
 import com.awesomepizza.order.domain.exception.IdempotencyKeyConflictException;
 import com.awesomepizza.order.domain.exception.InvalidOrderException;

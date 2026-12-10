@@ -1,6 +1,6 @@
 package com.awesomepizza.order.adapter.out.persistence;
 
-import com.awesomepizza.order.application.port.out.DuplicateIdempotencyKeyException;
+import com.awesomepizza.order.domain.exception.DuplicateIdempotencyKeyException;
 import com.awesomepizza.order.application.port.out.OrderRepositoryPort;
 import com.awesomepizza.order.domain.exception.OrderAlreadyInProgressException;
 import com.awesomepizza.order.domain.model.Order;
