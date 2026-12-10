@@ -61,6 +61,9 @@ public final class Order {
         if (items.size() > MAX_ITEMS) {
             throw new InvalidOrderException("Order must not contain more than " + MAX_ITEMS + " items");
         }
+        if (items.stream().anyMatch(Objects::isNull)) {
+            throw new InvalidOrderException("Order items must not contain null");
+        }
         String normalizedCustomerName = normalizeOptionalText(customerName, MAX_CUSTOMER_NAME_LENGTH, "Customer name");
         String normalizedNotes = normalizeOptionalText(notes, MAX_NOTES_LENGTH, "Order notes");
         return new Order(

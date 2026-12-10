@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -184,6 +185,15 @@ class OrderApplicationServiceTest {
                 .isInstanceOf(InvalidOrderException.class);
         assertThatThrownBy(() -> service.placeOrder(new PlaceOrderCommand("Mario", null, items, "k".repeat(129))))
                 .isInstanceOf(InvalidOrderException.class);
+    }
+
+    @Test
+    void placeOrder_withNullOrderItem_throwsInvalidOrderException() {
+        PlaceOrderCommand command = new PlaceOrderCommand("Mario", null, Collections.singletonList(null));
+
+        assertThatThrownBy(() -> service.placeOrder(command))
+                .isInstanceOf(InvalidOrderException.class);
+        verify(orderRepository, never()).save(any());
     }
 
     @Test

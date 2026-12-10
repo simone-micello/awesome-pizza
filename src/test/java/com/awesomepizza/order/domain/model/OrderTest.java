@@ -41,6 +41,8 @@ class OrderTest {
         OrderCode code = OrderCode.generate();
         assertThatThrownBy(() -> Order.place(code, "Mario", null, List.of(), T0))
                 .isInstanceOf(InvalidOrderException.class);
+        assertThatThrownBy(() -> Order.place(code, "Mario", null, Collections.singletonList(null), T0))
+                .isInstanceOf(InvalidOrderException.class);
 
         List<OrderItem> tooMany = Collections.nCopies(21, new OrderItem("Margherita", 1, null));
         assertThatThrownBy(() -> Order.place(code, "Mario", null, tooMany, T0))

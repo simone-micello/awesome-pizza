@@ -40,7 +40,12 @@ public class OrderApplicationService implements CustomerOrderUseCase, KitchenOrd
             throw new InvalidOrderException("Order command and items must not be null");
         }
         List<OrderItem> domainItems = command.items().stream()
-                .map(item -> new OrderItem(item.pizzaName(), item.quantity(), item.notes()))
+                .map(item -> {
+                    if (item == null) {
+                        throw new InvalidOrderException("Order item must not be null");
+                    }
+                    return new OrderItem(item.pizzaName(), item.quantity(), item.notes());
+                })
                 .toList();
 
         Order candidate = Order.place(

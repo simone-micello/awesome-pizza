@@ -2,6 +2,7 @@ package com.awesomepizza.order.adapter.in.web.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.util.List;
@@ -15,7 +16,6 @@ public record CreateOrderRequest(
 
         @NotEmpty(message = "Order must contain at least one pizza item")
         @Size(max = 20, message = "Order must not contain more than 20 items")
-        @Valid
-        List<OrderItemRequest> items
+        List<@NotNull(message = "Order item must not be null") @Valid OrderItemRequest> items
 ) {
 }
